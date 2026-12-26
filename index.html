@@ -12,7 +12,7 @@ main{display:flex;flex-direction:column;height:100%;padding:env(safe-area-inset-
 button,select,input{font:inherit;font-size:15px;min-height:44px;border-radius:8px;border:1px solid #8a9ab0;background:#fff;color:#132033;padding:8px 12px}
 button:focus-visible,select:focus-visible{outline:3px solid #ffb000}
 #cam{position:relative;flex:0 0 45%;min-height:0;background:#000}
-video{width:100%;height:100%;object-fit:contain}
+video{width:100%;height:100%;object-fit:cover}
 #frame{position:absolute;inset:6% 5% 92px;border:3px dashed #ffb000;border-radius:10px;pointer-events:none}
 #shot{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:74px;height:74px;border-radius:50%;border:5px solid #fff;background:#ffb000;font-weight:700}
 #shot:disabled{opacity:.4}
@@ -24,17 +24,17 @@ nav{display:flex;gap:6px;padding:8px;background:#dfe6ef;flex-wrap:wrap}
 #status{padding:6px 14px;font-size:14px;color:#4a5a70}
 #out{flex:1;overflow:auto;padding:4px 14px 24px;font-size:var(--size,17px);line-height:1.55;overflow-wrap:break-word}
 .text{white-space:pre-wrap}
-.answer{font-size:1.25em;font-weight:700;background:#fff0c7;border-left:5px solid #ffb000;padding:10px 12px;border-radius:6px;margin-bottom:8px}
+.answer{font-size:1.3em;font-weight:800;color:#0b57d0;background:#e8f0fe;border-left:5px solid #0b57d0;padding:10px 12px;border-radius:6px;margin-bottom:8px}
 pre{background:#10243a;color:#e8f0ff;padding:12px;border-radius:8px;overflow-x:auto;font-size:.82em;margin:4px 0}
 .full #cam{display:none}
 [hidden]{display:none!important}
 dialog{margin:auto;border:0;border-radius:12px;padding:18px;width:min(92vw,400px)}
 dialog input{width:100%;margin:10px 0}
 @media (orientation:landscape){
-  main{flex-direction:row}
-  #cam{flex:1;min-width:0}
-  aside{flex:0 0 50%}
-  #frame{inset:6% 100px 6% 5%}
+  main{flex-direction:row-reverse}
+  #cam{flex:0 0 58%;min-width:0}
+  aside{flex:1;min-width:0}
+  #frame{inset:4% 98px 4% 3%}
   #shot{left:auto;right:12px;bottom:50%;transform:translateY(50%)}
 }
 #bar{display:flex;align-items:center;gap:6px;padding:4px 8px}
@@ -120,7 +120,7 @@ function toJpeg(src, x, y, w, h){
 /* Keep only what is inside the dashed box */
 function snapFrame(){
   const v = $('video'), box = v.getBoundingClientRect(), f = $('frame').getBoundingClientRect();
-  const s = Math.min(box.width / v.videoWidth, box.height / v.videoHeight);
+  const s = Math.max(box.width / v.videoWidth, box.height / v.videoHeight);
   const left = box.left + (box.width - v.videoWidth * s) / 2;
   const top = box.top + (box.height - v.videoHeight * s) / 2;
   const x = Math.max(0, (f.left - left) / s), y = Math.max(0, (f.top - top) / s);
@@ -145,17 +145,22 @@ function render(text){
       b.onclick = () => navigator.clipboard.writeText(code).then(() => b.textContent = 'Copied', () => b.textContent = 'Copy failed');
       add('pre', '', code);
     } else {
-      const m = part.match(/^\s*(Answer:[^\n]*)\n?([\s\S]*)$/);
-      if (m) add('div', 'answer', m[1]);
-      add('div', 'text', m ? m[2] : part);
+      let rest = [];
+      const flush = () => { const t = rest.join('\n').trim(); if (t) add('div', 'text', t); rest = []; };
+      for (const line of part.split('\n')) {
+        if (/^\s*\**Answer\b/i.test(line)) { flush(); add('div', 'answer', line.replace(/\*/g, '').trim()); }
+        else rest.push(line);
+      }
+      flush();
     }
   });
 }
 
 function instructions(){
   return `You are a study tutor. Read the question(s) in the photo. Subject: ${$('subject').value}.
-Always start each solution with a line beginning "Answer:". For multiple choice: "Answer: <letter> - <option text>", then a short reason.
-Calculations: then the key steps.
+Start each solution with a line beginning "Answer:".
+Multiple choice: write ONLY the line "Answer: <letter> - <option text>". No reason, no explanation, no other text. For several questions, one line each: "Answer <question number>: <letter> - <option text>".
+Calculations: the answer line, then the key steps.
 Coding: use ${$('lang').value} unless the question requires another language, with complete, simple code in a code block, then a brief explanation.
 If the photo is unreadable or cut off, say so and ask for a retake. Do not guess. Keep explanations short. Use plain text, no LaTeX.`;
 }
