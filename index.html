@@ -52,14 +52,13 @@ dialog input{width:100%;margin:10px 0}
     <button id="shot" disabled>SNAP</button>
   </section>
   <aside>
-    <div id="bar"><div id="status" role="status">Starting camera…</div><button id="dots" aria-label="Menu" aria-expanded="false">⋮</button></div>
+    <div id="bar"><div id="status" role="status">Starting camera…</div><button id="smaller" aria-label="Smaller text">A−</button><button id="dots" aria-label="Menu" aria-expanded="false">⋮</button></div>
     <nav id="menu" hidden>
       <select id="subject" aria-label="Subject">
         <option>Any subject</option><option>Statistics and probability</option><option>Electricity</option>
         <option>Coding algorithms</option><option>Critical thinking</option><option>Communication</option>
       </select>
       <select id="lang" aria-label="Code language"><option>C++</option><option>C</option></select>
-      <button id="smaller" aria-label="Smaller text">A−</button>
       <button id="bigger" aria-label="Bigger text">A+</button>
       <button id="expand">Full answer</button>
       <button id="keyBtn">API key</button>
@@ -172,7 +171,7 @@ async function solve(image){
       method: 'POST', signal: mine.signal,
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + store.get('oaKey') },
       body: JSON.stringify({
-        model: 'gpt-6-luna', instructions: instructions(), reasoning: { effort: 'low' }, stream: true, store: false,
+        model: 'gpt-6-luna', instructions: instructions(), reasoning: { effort: 'medium' }, stream: true, store: false,
         input: [{ role: 'user', content: [
           { type: 'input_text', text: 'Solve the question in this photo.' },
           { type: 'input_image', image_url: image }] }]
@@ -226,7 +225,7 @@ $('expand').onclick = () => {
   const full = document.querySelector('main').classList.toggle('full');
   $('expand').textContent = full ? 'Show camera' : 'Full answer';
 };
-function setSize(n){ size = Math.min(26, Math.max(14, n)); $('out').style.setProperty('--size', size + 'px'); store.set('size', size); }
+function setSize(n){ size = Math.min(26, Math.max(10, n)); $('out').style.setProperty('--size', size + 'px'); store.set('size', size); }
 $('smaller').onclick = () => setSize(size - 2);
 $('bigger').onclick = () => setSize(size + 2);
 setSize(size);
